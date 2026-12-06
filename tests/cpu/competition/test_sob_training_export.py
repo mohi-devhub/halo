@@ -73,3 +73,7 @@ def test_unsupported_peft_variant_does_not_create_artifact(tmp_path):
     with pytest.raises(ValueError, match="bias-free standard LoRA"):
         export_checkpoint(base, adapter, output)
     assert not output.exists()
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

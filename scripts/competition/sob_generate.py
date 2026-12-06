@@ -208,7 +208,7 @@ def main() -> None:
     args = parser.parse_args()
     os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
-    os.environ["VLLM_NO_USAGE_STATS"] = "1"
+    os.environ["DO_NOT_TRACK"] = "1"
     run_official(args.checkpoint, args.parquet_dir, args.started_at, args.max_seconds)
 
 

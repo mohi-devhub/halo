@@ -78,7 +78,7 @@ def load_sob(sob_root: Path):
         raise ValueError(f"Expected SOB revision {SOB_REVISION}, got {revision}.")
     subprocess.run(["git", "-C", str(sob_root), "diff", "HEAD", "--exit-code", "--quiet", "--"], check=True)
     evaluator = load_module(sob_root / "evaluate.py", "_sob_evaluator")
-    board = load_module(sob_root / "scripts/build_leaderboard.py", "_sob_leaderboard")
+    board = load_module(sob_root.joinpath("scripts", "build_leaderboard.py"), "_sob_leaderboard")
     sys.path.insert(0, str(sob_root))
     try:
         serializer = load_module(sob_root / "sob/common/serialization.py", "_sob_serializer")
