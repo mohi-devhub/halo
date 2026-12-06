@@ -123,12 +123,21 @@ def load_engine(checkpoint: str, max_model_len: int):
     return tokenizer, engine
 
 
-def generate_off(tokenizer, engine, prompts: list[list[int]], *, n: int, temperature: float, seed: int):
+def generate_off(
+    tokenizer,
+    engine,
+    prompts: list[list[int]],
+    *,
+    n: int,
+    temperature: float,
+    seed: int,
+    max_new_tokens: int = 2048,
+):
     params = SamplingParams(
         n=n,
         temperature=temperature,
         seed=seed,
-        max_tokens=2048,
+        max_tokens=max_new_tokens,
         skip_special_tokens=False,
         stop_token_ids=[tokenizer.convert_tokens_to_ids(EOS)],
     )
