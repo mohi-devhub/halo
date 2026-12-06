@@ -1,0 +1,62 @@
+{
+  "source_gate": "9b",
+  "fixture_sha256": "e6efeb0f88a81648a20177f2eb01f19014c40f88db6f523d2d7f4980489178fb",
+  "reasoning_effort": "high",
+  "completion_cap_tokens": 2048,
+  "failure_precedence": [
+    "correct",
+    "truncated",
+    "no_thinking",
+    "format",
+    "wrong_after_thinking"
+  ],
+  "taxonomy_note": "Each response has one category. Format and wrong-after-thinking refer to uncapped failures with native thinking. The original telemetry gave correctness, thinking and cap status. It cannot distinguish secondary formatting from arithmetic errors among no-thinking failures.",
+  "models": {
+    "stock": {
+      "checkpoint": "stock",
+      "log": "general-stock.log",
+      "log_sha256": "a35c87ca6c13920ddba17a29c7fb00c0a493eafd7b7e3cd88aa88a603f8b4528",
+      "items": 50,
+      "correct": 50,
+      "native_thinking": 50,
+      "native_thinking_fraction": 1.0,
+      "thinking_tokens": {
+        "total": 6651,
+        "mean_per_item": 133.02,
+        "median_per_item": 91.5
+      },
+      "correct_with_native_thinking": 50,
+      "correct_without_native_thinking": 0,
+      "length_capped": 0,
+      "failures": {
+        "truncated": 0,
+        "no_thinking": 0,
+        "format": 0,
+        "wrong_after_thinking": 0
+      }
+    },
+    "sft": {
+      "checkpoint": "checkpoint-232",
+      "log": "eval-sft.log",
+      "log_sha256": "4ea4e516adfad0c89f10928286df3df8402b993142daea4300232b54adab0dc0",
+      "items": 50,
+      "correct": 5,
+      "native_thinking": 4,
+      "native_thinking_fraction": 0.08,
+      "thinking_tokens": {
+        "total": 309,
+        "mean_per_item": 6.18,
+        "median_per_item": 0.0
+      },
+      "correct_with_native_thinking": 4,
+      "correct_without_native_thinking": 1,
+      "length_capped": 0,
+      "failures": {
+        "truncated": 0,
+        "no_thinking": 45,
+        "format": 0,
+        "wrong_after_thinking": 0
+      }
+    }
+  }
+}
