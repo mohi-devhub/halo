@@ -8,7 +8,7 @@ import json
 import math
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -192,6 +192,26 @@ def verify_response_membership(response_path, official_rows, serializer, canonic
         raise ValueError(f"{modality} response rows differ from the pinned evaluation records.")
 
 
+def item_identity(record, canonical_json):
+    return (
+        record["metadata"]["record_id"],
+        record["metadata"]["schema_complexity"],
+        record["input"]["context"],
+        record["input"]["question"],
+        canonical_json(record["output"]["ground_truth"]),
+    )
+
+
+def item_scores(records, scored, canonical_json):
+    groups = defaultdict(list)
+    for record, score in zip(records, scored, strict=True):
+        identity = item_identity(record, canonical_json)
+        if identity[0] != score["record_id"]:
+            raise ValueError("A scored record ID disagrees with its raw response.")
+        groups[identity].append((score["difficulty_weight"], score["leaf_value_em"]))
+    return groups
+
+
 def interval(official_evaluator, draws):
     low, high = official_evaluator.percentile_bounds(sorted(draws.tolist()))
     return {"ci95_low": low, "ci95_high": high}
@@ -305,6 +325,7 @@ def publisher_rank(snapshot: Path, overall: float):
 def score_candidate(args, official, evaluator, board, serializer, extraction, rng):
     summaries = {}
     samples = {}
+    grouped_scores = {}
     with TemporaryDirectory(prefix="halo-sob-responses-") as work:
         responses = args.responses_dir or Path(work)
         if args.generation_log:
@@ -323,11 +344,98 @@ def score_candidate(args, official, evaluator, board, serializer, extraction, rn
             if modality in run_metrics:
                 payload["generation"] = run_metrics[modality]
             summaries[modality] = payload
-            samples[modality] = build_modality_metrics(
-                payload, [record.row for record in records], evaluator, args.bootstrap_samples, rng
-            )
+            rows = [record.row for record in records]
+            samples[modality] = build_modality_metrics(payload, rows, evaluator, args.bootstrap_samples, rng)
+            if args.paired_vs_leader:
+                grouped_scores[modality] = item_scores(read_jsonl(source), rows, evaluator.canonical_json)
     headline = aggregate_leaderboard(board, evaluator, summaries, samples, args.bootstrap_samples)
-    return summaries, headline
+    return summaries, headline, grouped_scores
+
+
+def load_paired_reference(board, model_id, modality, labels, evaluator, serializer):
+    folder = board.EVAL_DIR / modality / model_id
+    summary = json.loads((folder / "eval_summary.json").read_text())
+    checkout = board.REPO.resolve()
+    raw_path = (checkout / summary["response_file"]).resolve()
+    if not raw_path.is_relative_to(checkout):
+        raise ValueError("The published reference response must be inside the pinned SOB checkout.")
+
+    schemas = {}
+    for label in labels:
+        record = serializer.build_eval_record(label, None, "", modality, 0, 0, 0)
+        key = item_identity(record, evaluator.canonical_json)
+        schema = record["input"]["json_schema"]
+        if schemas.setdefault(key, schema) != schema:
+            raise ValueError("Duplicate pinned evaluation identities have different schemas.")
+
+    recorded = read_jsonl(folder / "eval_records.jsonl")
+    groups = defaultdict(list)
+    normalized_schemas = 0
+    for raw, archived in zip(read_jsonl(raw_path), recorded, strict=True):
+        identity = item_identity(raw, evaluator.canonical_json)
+        if identity not in schemas:
+            raise ValueError("A published reference response has no matching pinned evaluation identity.")
+        original = evaluator.evaluate_record(raw, modality).row
+        for field in ("record_id", "difficulty_weight", "leaf_value_em"):
+            if original[field] != archived[field]:
+                raise ValueError(f"Published metric {field} disagrees with the rescored reference item.")
+        if raw["input"]["json_schema"] != schemas[identity]:
+            pinned = {**raw, "input": {**raw["input"], "json_schema": schemas[identity]}}
+            rescored = evaluator.evaluate_record(pinned, modality).row
+            if rescored["leaf_value_em"] != original["leaf_value_em"]:
+                raise ValueError("A published schema change affects its pinned Value Accuracy.")
+            normalized_schemas += 1
+        groups[identity].append((original["difficulty_weight"], original["leaf_value_em"]))
+    return groups, normalized_schemas
+
+
+def paired_value_accuracy(candidate, reference, evaluator, draws, rng):
+    if {identity: len(scores) for identity, scores in candidate.items()} != {
+        identity: len(scores) for identity, scores in reference.items()
+    }:
+        raise ValueError("The candidate and published reference do not have the same evaluation identities.")
+    deltas = []
+    ambiguous = 0
+    duplicates = 0
+    for identity, candidate_scores in candidate.items():
+        reference_scores = reference[identity]
+        weights = {weight for weight, _ in candidate_scores + reference_scores}
+        if len(weights) != 1:
+            raise ValueError("The paired rows disagree on their schema-complexity weight.")
+        weight = next(iter(weights))
+        candidate_values = [value for _, value in candidate_scores]
+        reference_values = [value for _, value in reference_scores]
+        duplicates += len(candidate_scores) > 1
+        if len(set(candidate_values)) > 1 and len(set(reference_values)) > 1:
+            ambiguous += 1
+            continue
+        # A constant score on either side fixes the delta multiset for duplicate identities.
+        deltas.extend(
+            {"difficulty_weight": weight, "delta": left - right}
+            for left, right in zip(sorted(candidate_values), sorted(reference_values), strict=True)
+        )
+    if ambiguous:
+        return {"status": "unavailable", "ambiguous_duplicate_groups": ambiguous, "duplicate_groups": duplicates}
+    samples = bootstrap_modality(deltas, {"delta": ["delta"]}, draws, rng)["overall_weighted"][:, 0]
+    return {
+        "status": "paired",
+        "num_items": len(deltas),
+        "duplicate_groups": duplicates,
+        "mean": evaluator.weighted_mean(deltas, "delta"),
+        **interval(evaluator, samples),
+    }
+
+
+def build_paired_comparisons(args, official, grouped_scores, evaluator, board, serializer, leader_id):
+    comparisons = {}
+    rng = np.random.default_rng(args.seed + 2)
+    for modality, labels in official.items():
+        reference, normalized = load_paired_reference(board, leader_id, modality, labels, evaluator, serializer)
+        comparisons[modality] = paired_value_accuracy(
+            grouped_scores[modality], reference, evaluator, args.bootstrap_samples, rng
+        )
+        comparisons[modality]["reference_schema_representations_differ"] = normalized
+    return {"reference_model_id": leader_id, "seed": args.seed + 2, "modalities": comparisons}
 
 
 def score_reference(args, official, evaluator, board, model_id, modalities, rng):
@@ -389,6 +497,7 @@ def parse_args():
     source.add_argument("--generation-log", type=Path)
     source.add_argument("--responses-dir", type=Path)
     parser.add_argument("--leaderboard-html", type=Path)
+    parser.add_argument("--paired-vs-leader", action="store_true")
     parser.add_argument("--model-id", default="stock-mini")
     parser.add_argument("--bootstrap-samples", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=902028)
@@ -406,7 +515,9 @@ def main():
     official = load_official_rows(args.parquet_dir, sizes)
     candidate_rng = np.random.default_rng(args.seed + 1)
     reference_rng = np.random.default_rng(args.seed)
-    modalities, leaderboard = score_candidate(args, official, evaluator, board, serializer, extraction, candidate_rng)
+    modalities, leaderboard, grouped_scores = score_candidate(
+        args, official, evaluator, board, serializer, extraction, candidate_rng
+    )
     overall = leaderboard["overall_adj"]["mean"]
     rank = code_rank(board, overall, leaderboard["value_accuracy"]["mean"])
     payload = {
@@ -426,6 +537,10 @@ def main():
     }
     if args.leaderboard_html:
         payload["rank_against_publisher"] = publisher_rank(args.leaderboard_html, overall)
+    if args.paired_vs_leader:
+        payload["paired_value_accuracy_vs_overall_leader"] = build_paired_comparisons(
+            args, official, grouped_scores, evaluator, board, serializer, rank["leader_id"]
+        )
     args.output.write_text(json.dumps(payload, indent=2) + "\n")
     print(
         f"Overall {overall:.4%} with 95% CI "

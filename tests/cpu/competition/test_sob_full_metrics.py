@@ -1,11 +1,17 @@
 """Check full-eval row identity and item-bootstrap semantics."""
 
 import json
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from scripts.competition.sob_full_metrics import bootstrap_modality, load_generation_log, publisher_rank
+from scripts.competition.sob_full_metrics import (
+    bootstrap_modality,
+    load_generation_log,
+    paired_value_accuracy,
+    publisher_rank,
+)
 
 
 def test_scoring_log_preserves_distinct_physical_rows_with_shared_record_id(tmp_path):
@@ -64,6 +70,31 @@ def test_live_rank_bounds_when_website_rounding_hides_the_order(tmp_path):
     assert placement["rank_low"] == 2
     assert placement["rank_high"] == 3
     assert placement["existing_entries"] == 2
+
+
+def test_duplicate_pairs_are_permutation_invariant_when_one_side_has_constant_scores():
+    def weighted_mean(rows, key):
+        total = sum(row["difficulty_weight"] * row[key] for row in rows)
+        return total / sum(row["difficulty_weight"] for row in rows)
+
+    evaluator = SimpleNamespace(weighted_mean=weighted_mean, percentile_bounds=lambda draws: (draws[2], draws[-3]))
+    candidate = {"repeated": [(1, 0.4), (1, 0.4)], "unique": [(3, 0.9)]}
+    reference = {"repeated": [(1, 0.2), (1, 0.6)], "unique": [(3, 0.4)]}
+    actual = paired_value_accuracy(candidate, reference, evaluator, 100, np.random.default_rng(47))
+    reference["repeated"].reverse()
+    permuted = paired_value_accuracy(candidate, reference, evaluator, 100, np.random.default_rng(47))
+
+    assert actual == permuted
+    assert actual["status"] == "paired"
+    assert actual["num_items"] == 3
+    assert actual["mean"] == pytest.approx(0.3)
+
+
+def test_paired_ci_is_unavailable_when_both_models_vary_within_an_unidentified_duplicate():
+    candidate = {"repeated": [(2, 0.3), (2, 0.5)]}
+    reference = {"repeated": [(2, 0.2), (2, 0.6)]}
+    actual = paired_value_accuracy(candidate, reference, None, 100, np.random.default_rng(47))
+    assert actual == {"status": "unavailable", "ambiguous_duplicate_groups": 1, "duplicate_groups": 1}
 
 
 if __name__ == "__main__":
