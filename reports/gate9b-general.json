@@ -1,0 +1,114 @@
+{
+  "mmlu": {
+    "stock": {
+      "correct": 223,
+      "total": 300,
+      "accuracy": 0.7433333333333333,
+      "ci95": [
+        0.6933333333333334,
+        0.7933333333333333
+      ],
+      "thinking": 300,
+      "length_capped": 65,
+      "mean_thinking_tokens": 688.8333333333334
+    },
+    "sft": {
+      "correct": 217,
+      "total": 300,
+      "accuracy": 0.7233333333333334,
+      "ci95": [
+        0.6733333333333333,
+        0.7733333333333333
+      ],
+      "thinking": 136,
+      "length_capped": 31,
+      "difference_from_stock": {
+        "accuracy": -0.02,
+        "ci95": [
+          -0.06,
+          0.02
+        ]
+      },
+      "mean_thinking_tokens": 312.49666666666667
+    },
+    "grpo": {
+      "correct": 226,
+      "total": 300,
+      "accuracy": 0.7533333333333333,
+      "ci95": [
+        0.7066666666666667,
+        0.8
+      ],
+      "thinking": 146,
+      "length_capped": 27,
+      "difference_from_stock": {
+        "accuracy": 0.01,
+        "ci95": [
+          -0.03666666666666667,
+          0.056666666666666664
+        ]
+      },
+      "mean_thinking_tokens": 312.82666666666665
+    }
+  },
+  "math": {
+    "stock": {
+      "correct": 50,
+      "total": 50,
+      "accuracy": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "thinking": 50,
+      "length_capped": 0,
+      "mean_thinking_tokens": 133.02
+    },
+    "sft": {
+      "correct": 5,
+      "total": 50,
+      "accuracy": 0.1,
+      "ci95": [
+        0.02,
+        0.2
+      ],
+      "thinking": 4,
+      "length_capped": 0,
+      "difference_from_stock": {
+        "accuracy": -0.9,
+        "ci95": [
+          -0.98,
+          -0.8
+        ]
+      },
+      "mean_thinking_tokens": 6.18
+    },
+    "grpo": {
+      "correct": 4,
+      "total": 50,
+      "accuracy": 0.08,
+      "ci95": [
+        0.02,
+        0.16
+      ],
+      "thinking": 4,
+      "length_capped": 0,
+      "difference_from_stock": {
+        "accuracy": -0.92,
+        "ci95": [
+          -0.98,
+          -0.84
+        ]
+      },
+      "mean_thinking_tokens": 8.42
+    }
+  },
+  "execution": {
+    "item_fixture_sha256": "e6efeb0f88a81648a20177f2eb01f19014c40f88db6f523d2d7f4980489178fb",
+    "engine": "vLLM 0.1.dev25855+g7cb5dae22",
+    "decoding": "greedy with native high reasoning effort",
+    "max_new_tokens": 2048,
+    "bootstrap_draws": 10000,
+    "bootstrap_rng_seed": 90902
+  }
+}
