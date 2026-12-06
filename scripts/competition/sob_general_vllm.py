@@ -35,19 +35,16 @@ def count_thinking_tokens(token_ids: list[int], tokenizer) -> int:
     return count
 
 
-def run_general_probe(
+def run_general_rows(
     engine,
     tokenizer,
-    workload_path: Path,
+    workload: list[dict],
     *,
     model_label: str,
     batch_size: int = 64,
-    expected_sha256: str = FROZEN_SHA256,
-    output: Path | None = None,
+    emit_rows: bool = True,
 ) -> list[dict]:
-    """Greedily generate all frozen answers and emit row telemetry without raw prompts or answers."""
-    started = time.monotonic()
-    workload = load_general_probe(Path(workload_path), expected_sha256)
+    """Greedily score prepared prompts at native high effort."""
     params = SamplingParams(
         temperature=0,
         max_tokens=GENERAL_CAP,
@@ -86,7 +83,25 @@ def run_general_probe(
                 "length_capped": candidate.finish_reason == "length",
             }
             results.append(result)
-            print("GATE9B_GENERAL " + json.dumps(result, allow_nan=False), flush=True)
+            if emit_rows:
+                print("GATE9B_GENERAL " + json.dumps(result, allow_nan=False), flush=True)
+    return results
+
+
+def run_general_probe(
+    engine,
+    tokenizer,
+    workload_path: Path,
+    *,
+    model_label: str,
+    batch_size: int = 64,
+    expected_sha256: str = FROZEN_SHA256,
+    output: Path | None = None,
+) -> list[dict]:
+    """Greedily generate all frozen answers and emit row telemetry without raw prompts or answers."""
+    started = time.monotonic()
+    workload = load_general_probe(Path(workload_path), expected_sha256)
+    results = run_general_rows(engine, tokenizer, workload, model_label=model_label, batch_size=batch_size)
     if output is not None:
         output.write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
     print(

@@ -34,9 +34,7 @@ def load_frozen_development(path: Path, proof: Path) -> tuple[list[dict], str]:
     return rows, digest
 
 
-def score_checkpoint(model: Path, rows: list[dict], label: str) -> dict:
-    started = time.monotonic()
-    tokenizer, engine = load_engine(str(model), 8192)
+def score_rows(tokenizer, engine, rows: list[dict], label: str, metrics: tuple[str, ...] = METRICS) -> dict:
     prompts = [render_sob_prompt(tokenizer, row) for row in rows]
     if max(map(len, prompts)) + DEV_CAP > 8192:
         raise ValueError("A development prompt exceeds the inference window.")
@@ -76,10 +74,10 @@ def score_checkpoint(model: Path, rows: list[dict], label: str) -> dict:
             stats["items"] += 1
             stats["weight"] += weight
             stats["length_capped"] += item.finish_reason == "length"
-            for key in METRICS:
+            for key in metrics:
                 stats[key] += weight * evaluated[key]
     splits = {
-        modality: {**value, **{key: value[key] / value["weight"] for key in METRICS}}
+        modality: {**value, **{key: value[key] / value["weight"] for key in metrics}}
         for modality, value in totals.items()
     }
     return {
@@ -88,8 +86,13 @@ def score_checkpoint(model: Path, rows: list[dict], label: str) -> dict:
         "macro_value_accuracy": sum(split["leaf_value_em"] for split in splits.values()) / len(splits),
         "cap": DEV_CAP,
         "seconds": seconds,
-        "wall_seconds": time.monotonic() - started,
     }
+
+
+def score_checkpoint(model: Path, rows: list[dict], label: str) -> dict:
+    started = time.monotonic()
+    tokenizer, engine = load_engine(str(model), 8192)
+    return {**score_rows(tokenizer, engine, rows, label), "wall_seconds": time.monotonic() - started}
 
 
 def main() -> None:
