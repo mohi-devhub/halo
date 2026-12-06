@@ -52,3 +52,7 @@ def test_requires_one_response_per_index_and_hashes_the_whole_log(tmp_path):
     path.write_bytes(raw + line)
     with pytest.raises(ValueError, match="repeated math response"):
         load_math_telemetry(path, "sft", {0})
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
