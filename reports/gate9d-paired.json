@@ -1,0 +1,26 @@
+{
+  "candidate": 0.871158677422762,
+  "reference": 0.8701721336306687,
+  "difference": 0.0009865437920932862,
+  "ci95_difference": [
+    -0.002987540547429557,
+    0.004943078781307397
+  ],
+  "draws": 4000,
+  "seed": 90904,
+  "paired_by_identity_with_full_duplicate_groups": {
+    "text": {
+      "rows": 5000,
+      "paired_identities": 4951
+    },
+    "image": {
+      "rows": 209,
+      "paired_identities": 209
+    },
+    "audio": {
+      "rows": 115,
+      "paired_identities": 115
+    }
+  },
+  "scorer_revision": "da785a8521c8954283b2989d01e54d80c4e023c6"
+}
