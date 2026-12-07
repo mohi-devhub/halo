@@ -1,4 +1,4 @@
-model_name_or_path: /scratch/gate9c/selected-mini
+model_name_or_path: ./selected-mini
 pad_token: "<|endoftext|>"
 moe_balancing: none
 use_peft: true
@@ -7,7 +7,7 @@ lora_alpha: 32
 lora_dropout: 0.0
 lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
 dataset:
-  - /scratch/gate9c/grpo-typed-input
+  - ./grpo-typed-input
 test_size: 0.02
 reasoning_effort_field: reasoning_effort
 dataset_num_proc: 4
@@ -41,4 +41,4 @@ save_total_limit: 2
 save_only_model: true
 logging_steps: 5
 report_to: none
-output_dir: /scratch/gate9c/grpo-retry
+output_dir: ./grpo
