@@ -43,12 +43,13 @@ SPLIT_PATHS = {
     "image": "image/train-00000-of-00001.parquet",
     "audio": "audio/train-00000-of-00001.parquet",
 }
+SOB_LEADERBOARD_PATH = Path("scripts", "build_leaderboard.py")
 SCORER_FILES = {
-    "evaluate.py": "e38e727490c5409dc4d457fa6f6bd3097209cdf5689851fcd33a6fbbd8fd382d",
-    "sob/common/prompts.py": "ad712a9213ae09f4786eb06342cdad478929b83f8a4b628462b926bc1b453bb4",
-    "sob/common/serialization.py": "4dbbd8c832a4f54f3f2bd47ed082ec0e7b3fc3991cc9c9e5e10fd1229e11a53b",
-    "utils/utils.py": "3a2d271c7a9d57e7c8a9feeb73c1e5199e7ae395ff3ecb25349fe803f6994ac1",
-    "scripts/build_leaderboard.py": "26aa5a1ea05f55b5cc94343196cc0918ce3ac932c3104d4cb30583465e243e51",
+    Path("evaluate.py"): "e38e727490c5409dc4d457fa6f6bd3097209cdf5689851fcd33a6fbbd8fd382d",
+    Path("sob", "common", "prompts.py"): "ad712a9213ae09f4786eb06342cdad478929b83f8a4b628462b926bc1b453bb4",
+    Path("sob", "common", "serialization.py"): "4dbbd8c832a4f54f3f2bd47ed082ec0e7b3fc3991cc9c9e5e10fd1229e11a53b",
+    Path("utils", "utils.py"): "3a2d271c7a9d57e7c8a9feeb73c1e5199e7ae395ff3ecb25349fe803f6994ac1",
+    SOB_LEADERBOARD_PATH: "26aa5a1ea05f55b5cc94343196cc0918ce3ac932c3104d4cb30583465e243e51",
 }
 HERE = Path(__file__).resolve().parent
 
@@ -76,14 +77,15 @@ def load_assets(root: Path):
     scorer = root / "scorer"
     splits = root / "splits"
     for name, sha256 in SCORER_FILES.items():
-        download_file(f"https://raw.githubusercontent.com/InterfazeAI/sob/{SOB_REVISION}/{name}", scorer / name, sha256)
+        url = f"https://raw.githubusercontent.com/InterfazeAI/sob/{SOB_REVISION}/{name.as_posix()}"
+        download_file(url, scorer / name, sha256)
     for split, path in SPLIT_PATHS.items():
         url = f"https://huggingface.co/datasets/interfaze-ai/sob/resolve/{DATASET_REVISION}/{path}"
         download_file(url, splits / PARQUET_NAMES[split], PARQUET_HASHES[split])
     sys.path.insert(0, str(scorer))
     try:
         evaluator = load_module(scorer / "evaluate.py", "_sob_evaluator")
-        board = load_module(scorer / "scripts/build_leaderboard.py", "_sob_leaderboard")
+        board = load_module(scorer / SOB_LEADERBOARD_PATH, "_sob_leaderboard")
         serializer = load_module(scorer / "sob/common/serialization.py", "_sob_serializer")
         extraction = load_module(scorer / "utils/utils.py", "_sob_extraction")
     finally:
