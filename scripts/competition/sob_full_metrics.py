@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+import random
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -27,6 +28,13 @@ PARQUET_HASHES = {
     "audio": "d068de08f9cec7cd038a97cb9d8604e6df0e8b8bf1ca1eb3d28a1390776cc7f8",
 }
 EVENT_PREFIXES = ("GATE9A ", "GATE9B ")
+SOB_SEED = 902027
+
+
+def frozen_item_indices(size: int, limit: int | None = None) -> list[int]:
+    positions = list(range(size))
+    random.Random(SOB_SEED).shuffle(positions)
+    return positions[:limit]
 
 
 class PublishedLeaderboard(HTMLParser):

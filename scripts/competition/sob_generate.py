@@ -6,14 +6,15 @@ import argparse
 import hashlib
 import json
 import os
-import random
 import time
+from contextlib import redirect_stdout
 from pathlib import Path
 from urllib.request import urlretrieve
 
 import pyarrow.parquet as parquet
 from huggingface_hub import hf_hub_download
 from sob.common.prompts import SYSTEM_PROMPT, build_user_message
+from sob_full_metrics import PARQUET_NAMES, SOB_SEED, frozen_item_indices
 from transformers import AutoTokenizer
 from vllm import LLM, SamplingParams
 
@@ -46,10 +47,13 @@ def verify_sha256(path: Path, digest: str) -> None:
             raise ValueError(f"SOB input checksum mismatch for {path.name}.")
 
 
-def load_official_rows(root: Path):
+def load_official_rows(root: Path, limit_per_split: int | None = None):
     root.mkdir(parents=True, exist_ok=True)
     for modality, (file, digest) in SPLITS.items():
         destination = root / f"{modality}.parquet"
+        canonical = root / PARQUET_NAMES[modality]
+        if canonical.is_file():
+            destination = canonical
         if not destination.is_file():
             pending = destination.with_suffix(".partial")
             urlretrieve(f"https://huggingface.co/datasets/interfaze-ai/sob/resolve/{SOB_REVISION}/{file}", pending)
@@ -57,8 +61,7 @@ def load_official_rows(root: Path):
             pending.replace(destination)
         verify_sha256(destination, digest)
         rows = parquet.read_table(destination, columns=["record_id", "context", "question", "json_schema"]).to_pylist()
-        positions = list(range(len(rows)))
-        random.Random(902_027).shuffle(positions)
+        positions = frozen_item_indices(len(rows), limit_per_split)
         yield modality, [(index, rows[index]) for index in positions]
 
 
@@ -149,22 +152,31 @@ def generate_off(
     return outputs, seconds
 
 
-def run_official(checkpoint: str, parquet_dir: Path, started: float, max_seconds: float):
-    tokenizer, engine = load_engine(checkpoint, 65_536)
+def run_official(
+    checkpoint: str,
+    parquet_dir: Path,
+    started: float,
+    max_seconds: float,
+    *,
+    seed: int = SOB_SEED,
+    limit_per_split: int | None = None,
+    loaded=None,
+):
+    tokenizer, engine = loaded if loaded is not None else load_engine(checkpoint, 65_536)
     groups = {
         modality: [(position, row["record_id"], render_sob_prompt(tokenizer, row)) for position, row in rows]
-        for modality, rows in load_official_rows(parquet_dir)
+        for modality, rows in load_official_rows(parquet_dir, limit_per_split)
     }
     if max(len(prompt) for rows in groups.values() for _, _, prompt in rows) + 2048 > 65_536:
         raise ValueError("An official SOB row exceeds the inference window.")
-    emit("model_ready", elapsed_s=time.time() - started)
-    generate_off(tokenizer, engine, [item[2] for item in groups["text"][:2]], n=1, temperature=0, seed=902027)
+    emit("model_ready", elapsed_s=time.time() - started, seed=seed)
+    generate_off(tokenizer, engine, [item[2] for item in groups["text"][:2]], n=1, temperature=0, seed=seed)
     consumed = dict.fromkeys(groups, 0)
     elapsed = dict.fromkeys(groups, 0.0)
 
     def score_batch(modality, batch):
         outputs, seconds = generate_off(
-            tokenizer, engine, [item[2] for item in batch], n=1, temperature=0, seed=902027
+            tokenizer, engine, [item[2] for item in batch], n=1, temperature=0, seed=seed
         )
         for (position, record, prompt), result in zip(batch, outputs, strict=True):
             output = result.outputs[0]
@@ -214,11 +226,41 @@ def main() -> None:
     parser.add_argument("--parquet-dir", type=Path, required=True)
     parser.add_argument("--max-seconds", type=float, required=True)
     parser.add_argument("--started-at", type=float, default=time.time())
+    parser.add_argument("--seeds", type=int, nargs="+", default=[SOB_SEED])
+    parser.add_argument("--limit-per-split", type=int)
+    parser.add_argument("--log-dir", type=Path)
     args = parser.parse_args()
+    if args.limit_per_split is not None and args.limit_per_split < 1:
+        parser.error("--limit-per-split must be positive")
+    if len(set(args.seeds)) != len(args.seeds) or (len(args.seeds) > 1 and args.log_dir is None):
+        parser.error("request distinct seeds and set --log-dir when running more than one seed")
     os.environ["HF_HUB_DISABLE_IMPLICIT_TOKEN"] = "1"
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ["DO_NOT_TRACK"] = "1"
-    run_official(args.checkpoint, args.parquet_dir, args.started_at, args.max_seconds)
+    if args.log_dir is None:
+        run_official(
+            args.checkpoint,
+            args.parquet_dir,
+            args.started_at,
+            args.max_seconds,
+            seed=args.seeds[0],
+            limit_per_split=args.limit_per_split,
+        )
+        return
+    args.log_dir.mkdir(parents=True, exist_ok=False)
+    loaded = load_engine(args.checkpoint, 65_536)
+    for seed in args.seeds:
+        with (args.log_dir / f"{seed}.log").open("x") as handle, redirect_stdout(handle):
+            run_official(
+                args.checkpoint,
+                args.parquet_dir,
+                time.time(),
+                args.max_seconds,
+                seed=seed,
+                limit_per_split=args.limit_per_split,
+                loaded=loaded,
+            )
+        print(f"Generated SOB responses for seed {seed}.", flush=True)
 
 
 if __name__ == "__main__":

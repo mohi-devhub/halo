@@ -8,10 +8,17 @@ import pytest
 
 from scripts.competition.sob_full_metrics import (
     bootstrap_modality,
+    frozen_item_indices,
     load_generation_log,
     paired_value_accuracy,
     publisher_rank,
 )
+
+
+def test_smoke_selection_matches_the_start_of_full_generation_order():
+    order = frozen_item_indices(5000)
+    assert sorted(order) == list(range(5000))
+    assert frozen_item_indices(5000, 2) == order[:2] == [1245, 4789]
 
 
 def test_scoring_log_preserves_distinct_physical_rows_with_shared_record_id(tmp_path):
