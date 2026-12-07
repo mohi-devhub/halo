@@ -4,7 +4,7 @@ Team lead: @mohi-devhub
 
 ## Thinking stopped appearing after JSON fine-tuning
 
-Stock Inkling 2 Mini emitted a native thinking block on all 50 locked math items when asked to think. Our JSON-only fine-tune emitted one on 4 of 50. It answered 5 items correctly, down from 50 for stock. All 45 misses lacked a thinking block, and none hit the token cap. The archived log cannot distinguish format errors from arithmetic errors within those misses. [Diagnosis](../reports/gate9c-diagnosis.json)
+Stock Inkling 2 Mini emitted a native thinking block on all 50 locked math items when asked to think. Our final-only fine-tune emitted one on 4 of 50. It answered 5 items correctly, down from 50 for stock. That run used thinking-off SOB examples and 529 final-only general conversations. All 45 misses lacked a thinking block, and none hit the token cap. The archived log cannot distinguish format errors from arithmetic errors within those misses. [Diagnosis](../reports/gate9c-diagnosis.json)
 
 ## Train both modes in the same run
 
@@ -19,7 +19,7 @@ SOB uses 5,324 items with thinking off. Its OCR and meeting transcript splits pr
 | Model | SOB Overall | 95% CI | Math ON | MMLU ON |
 | --- | ---: | ---: | ---: | ---: |
 | Stock Mini | 86.51% | 86.02–86.96% | 50/50 | 223/300 |
-| JSON-only SFT, step 232 | 88.10% | 87.72–88.50% | 5/50 | 217/300 |
+| Final-only SFT, step 232 | 88.10% | 87.72–88.50% | 5/50 | 217/300 |
 | Mixed-mode SFT, step 74 | 87.12% | 86.70–87.51% | 49/50 | 233/300 |
 | Mixed-mode SFT plus offline GRPO, step 40 | 87.13% | 86.73–87.54% | 46/50 | 225/300 |
 | GPT-5.4 published SOB reference | 87.02% | 86.62–87.42% | | |

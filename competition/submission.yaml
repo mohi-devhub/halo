@@ -23,7 +23,7 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-inkling"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
@@ -31,15 +31,15 @@ track: ""
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Preserving thinking modes in Inkling 2 Mini for structured output"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Halo attention LoRA uses verified stock thinking traces beside structured-output targets. Checkpoint 74 comes from the original 148-step SFT run."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "2ffbfc15639dc288163214618e17a2e76d63c1fa"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,10 +54,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: >-       # ONE command that reproduces your result
+    python -c 'import hashlib, os, sys, tarfile, tempfile, yaml; from pathlib import Path; from urllib.request import urlretrieve; root=Path(tempfile.mkdtemp(prefix="halo-sob-")); path=Path(os.environ["SOB_TRAIN_ARCHIVE"]) if "SOB_TRAIN_ARCHIVE" in os.environ else Path(urlretrieve("https://huggingface.co/datasets/achu-mohith/inkling-mini-sob-gate9c-data/resolve/main/reproduction/prepared.tar.gz",root/"prepared.tar.gz")[0]); hashlib.sha256(path.read_bytes()).hexdigest()=="d3bc2c361d142d4bb57f5fadfd4644f9aaa12f76902e3c8823113a14a257badf" or sys.exit("Frozen training archive SHA-256 mismatch"); tarfile.open(path).extractall(root,filter="data"); config=yaml.safe_load((root/"recipe.yaml").read_text()); config.update(dataset=str(root/"baked"),output_dir=str(root/"sft")); resolved=root/"resolved.yaml"; resolved.write_text(yaml.safe_dump(config,sort_keys=False)); trainer=Path("scripts/training/sft.py"); trainer.is_file() or sys.exit("Halo SFT trainer is missing from this checkout"); command=[sys.executable,str(trainer),str(resolved)]; os.environ.update(HF_HUB_DISABLE_IMPLICIT_TOKEN="1",CUDA_DEVICE_MAX_CONNECTIONS="1",PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"); print(command) if "--dry-run" in sys.argv[1:] else os.execv(sys.executable,command)'
+  config: "configs/competition/inkling_mini_sob_lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -68,18 +69,18 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
+  metric: "Official SOB Overall"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "percent"
+  baseline: 86.50828854794497    # headline number WITHOUT your change (base commit, or the base model)
+  value: 87.11586774227625       # the same WITH it
   repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  seed: 90902
+  conditions: "Historical full greedy evaluation on 5,324 fixed SOB items with thinking off, three model passes and a 2,048-token cap. One measured full run per model. Three-seed evaluation is configured."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: []
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +103,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "achu-mohith/inkling-mini-sob-checkpoint-74"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "configs/competition/inkling_mini_sob_lora.yaml"            # path of the Halo config you trained with
+  command: "python scripts/competition/sob_reproduce_training.py --work-dir /tmp/halo-sob-train"  # the training command you ran. Its seed goes in result.seed.
+  dataset: "achu-mohith/inkling-mini-sob-gate9c-data"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "scripts/competition/sob_mode_data.py"      # path of the code that generated it
+  generated_with: ["Modal: thinkingmachines/Inkling-2-Mini"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python3 scripts/competition/sob_submission_eval.py --adapter achu-mohith/inkling-mini-sob-checkpoint-74"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "interfaze-ai/sob"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -149,17 +150,18 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on: ["InterfazeAI SOB", "HotpotQA", "OpenAssistant OASST1", "Thinking Machines Inkling 2 Mini"]
+writeup: "achu-mohith/inkling-mini-sob-writeup"
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["reports/gate9c.md", "reports/gate9c-data.json", "reports/gate9c-diagnosis.json", "reports/gate9c-selection.json", "reports/gate9c-sft.json", "reports/gate9c-general.json", "reports/gate9d.md", "reports/gate9d-paired.json", "reports/gate9d-smoke.json"]
+agents: [{"name": "Codex", "model": "GPT-6"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Gate 9c checkpoint 74. The frozen leaderboard claim remains NO-GO. Public artifact IDs are placeholders while final review is false."
+limitations: "Text-normalized SOB. Checkpoint 74 missed the SOB development floor. Full three-seed submission measurements and publication are pending."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra:
+  model: "thinkingmachines/Inkling-2-Mini"

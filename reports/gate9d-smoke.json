@@ -1,0 +1,78 @@
+{
+  "scope": "diagnostic sample only",
+  "generation_mode": "live inference",
+  "hardware": "one Modal B200",
+  "sandbox_exit": 0,
+  "split_counts_per_model_seed": {
+    "text": 2,
+    "image": 2,
+    "audio": 2
+  },
+  "gen_seeds": [
+    902027,
+    902028,
+    902029
+  ],
+  "total_generations": 36,
+  "bootstrap_samples_per_model_seed": 200,
+  "scorer_revision": "da785a8521c8954283b2989d01e54d80c4e023c6",
+  "dataset_revision": "c118e38abdef6a8e1beba183405c70b28ff7d5a8",
+  "verified_adapter_sha256": "103c4e81da436f98c89e7c55e27b4dd1ea10d27fd5d2a6839813f0797312fe8f",
+  "recovered_stdout_sha256": "0f32920dd35ba49a997abe86533cedbf22228aad3e164cf25160158206eeb2fd",
+  "samples": [
+    {
+      "model": "stock",
+      "seed": 902027,
+      "diagnostic_percent": 98.2687,
+      "ci95_percent": [
+        97.9102,
+        98.5251
+      ]
+    },
+    {
+      "model": "stock",
+      "seed": 902028,
+      "diagnostic_percent": 98.2867,
+      "ci95_percent": [
+        97.941,
+        98.5302
+      ]
+    },
+    {
+      "model": "stock",
+      "seed": 902029,
+      "diagnostic_percent": 98.2867,
+      "ci95_percent": [
+        97.941,
+        98.5302
+      ]
+    },
+    {
+      "model": "adapter",
+      "seed": 902027,
+      "diagnostic_percent": 98.118,
+      "ci95_percent": [
+        97.6371,
+        98.4816
+      ]
+    },
+    {
+      "model": "adapter",
+      "seed": 902028,
+      "diagnostic_percent": 98.1783,
+      "ci95_percent": [
+        97.7427,
+        98.4965
+      ]
+    },
+    {
+      "model": "adapter",
+      "seed": 902029,
+      "diagnostic_percent": 98.1783,
+      "ci95_percent": [
+        97.7427,
+        98.4965
+      ]
+    }
+  ]
+}

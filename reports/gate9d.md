@@ -1,0 +1,70 @@
+# Gate 9d submission staging
+
+Gate 9c SFT checkpoint 74 is staged for the `ft-inkling` submission. The frozen SOB leaderboard claim remains **NO-GO** because the adapter's 86.70% lower bound falls below 87.42%. The release branch, Hugging Face repositories and X post await publication. `final_review` is `false`. [Submission draft](../competition/SUBMISSION.md) · [Writeup](../competition/SOB_WRITEUP.md)
+
+The deadline is December 13 at 11:59 PM PT, or December 14 at 07:59 UTC. [Organizer update](https://github.com/whitecircle/halo/blob/e29d6fc1fda512c1cdfdeb8ee79fccf36c4992d9/competition/submission.yaml#L9)
+
+## Frozen training and results
+
+The original rank-16 attention LoRA recipe runs 148 optimizer steps on one H200 with a cosine schedule and a learning rate of 0.00005. It saves checkpoint 74 mid-run. Both copies of the step 74 adapter match byte for byte. This package evaluates that artifact and preserves the full recipe. [Recipe](../configs/competition/inkling_mini_sob_lora.yaml) · [Training and evaluation commands](../competition/SOB_REPRODUCE.md)
+
+| Full historical result | SOB Overall | 95% CI | Math ON | MMLU ON |
+| --- | ---: | ---: | ---: | ---: |
+| Stock Mini | 86.51% | 86.02–86.96% | 50/50 | 223/300 |
+| Gate 9c SFT step 74 | 87.12% | 86.70–87.51% | 49/50 | 233/300 |
+| Gate 9c SFT plus offline GRPO step 40 | 87.13% | 86.73–87.54% | 46/50 | 225/300 |
+
+For step 74 against GPT-5.4, the paired Overall difference is +0.10 percentage points and the 95% interval is −0.30 to +0.49 points. The paired bootstrap makes 4,000 draws stratified by split, keeps repeated record identities together, and runs the official composite for both models at each draw. The interval supports the model card's statistical tie wording. It leaves the frozen leaderboard rule in force. [Paired calculation](gate9d-paired.json) · [Full scores](gate9c.md#full-official-evaluation)
+
+## Data and release files
+
+The exact order of the 1,941 SOB rows, 1,059 stock traces, and 529 OpenAssistant rows is preserved. The dataset card identifies all sources and versions, quotes the open-weight Model AUP, and distinguishes the hosted Tinker output clause. The traces came from direct inference with pinned open weights on Modal. The compilation and its adaptations use CC BY-SA 4.0 and retain the upstream licence notices. [Source overlap evidence](gate9c-data.json) · [Inkling model card](https://thinkingmachines.ai/model-card/inkling-2-mini/) · [Model AUP](https://thinkingmachines.ai/model-acceptable-use-policy/)
+
+The staging directory is `~/Projects/hf-publishing/gate9d`. Its `README.md` links both Hugging Face packages and the guarded publication commands. Both cards loaded through the Hub card parser. The standard JSON loader read all 3,529 canonical rows. The verifier checked the four zero-overlap fields, the prepared training archive, and all 120 LoRA tensor pairs. Gitleaks covered the uploaded file set and archive contents. [Reproduction commands](../competition/SOB_REPRODUCE.md)
+
+| File | SHA-256 |
+| --- | --- |
+| `train.jsonl` | `800f160cdd86f3f672545d209691e8f96b4aacf529f855ff1b27eee7624b7d9e` |
+| `proof.json` | `2b27c099c1d558c400adff4fcb51be30a7800dcf580916680a2d3f4b4b1f1be4` |
+| `reproduction/prepared.tar.gz` | `d3bc2c361d142d4bb57f5fadfd4644f9aaa12f76902e3c8823113a14a257badf` |
+| `adapter_config.json` | `878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0` |
+| `adapter_model.safetensors` | `103c4e81da436f98c89e7c55e27b4dd1ea10d27fd5d2a6839813f0797312fe8f` |
+
+## Verification
+
+The local `sob-submission` branch starts at the recorded competition base and contains the SOB work and its helper dependencies. A clean clone resolved the original training command against the staged dataset. The recorded base checkout resolved the manifest's `run.command` with the prepared archive. It uses only the base Halo trainer. The evaluation dry run resolved the published input pins and the two models. CPU replay scored two physical rows from each official split for each model and dispatch slot. The replay reports that its completions were recorded earlier.
+
+Live inference on one B200 passed for both models and all three seeds. It generated 36 responses across two physical rows per split. The runner checked the stock revision and both adapter file hashes before generation. The local log connection failed during the adapter run. The sandbox exited successfully, and its archived output supplied both models' six scored runs. [Live smoke evidence](gate9d-smoke.json)
+
+Ruff and eight focused CPU tests passed in the Hopper image. The CPU bake reproduced 1,180 packed sequences, 4,538,363 input tokens and 145,090 supervised thought tokens. The broader convention run recorded 27 failures and 19 errors. It caught a test entry-point issue and an external scorer path that the reference checker treated as internal. Both were fixed and the targeted convention checks passed on the release tree. The broader suite has not been rerun after those fixes.
+
+Gate 9d compute cost was approximately $1.80 at list rates. This includes two early smoke launches that ended before inference and the CPU checks. The optional H200 training reproduction was deferred while the publication prerequisites remain open.
+
+## Submission checklist
+
+PASS means the staged field or check meets the requested Gate 9d scope. Public availability and full judge measurements have separate checks.
+
+| Manifest field or release check | Status | Evidence or remaining work |
+| --- | --- | --- |
+| `schema`, `track`, `base_commit`, `extra.model` | PASS | Official key structure, `ft-inkling`, pinned base lineage and Mini Hub ID. |
+| `title`, `description`, `notes`, `limitations` | PASS | Step 74 scope, frozen NO-GO and limitations documented. |
+| `run.command`, `run.config`, `run.gpus`, `run.hardware` | PASS | Base and release CPU resolution with prepared archive, unchanged recipe, one H200. |
+| `run.minutes` | FAIL | Clean-checkout training time has no measurement. The historical command took 31 min 36 s. |
+| `result.metric`, `result.unit`, `result.baseline`, `result.value`, `result.seed`, `result.conditions` | PASS | Historical full SOB pair recorded as one greedy run per model with exact scores. |
+| `result.repeats` | FAIL | Full three-seed measurements remain pending. Smoke sample results are excluded from this field. |
+| `finetune.command` | PASS | Portable wrapper executes the full original Halo training command. |
+| `finetune.recipe` | PASS | Byte-identical 148-step LoRA YAML. |
+| `finetune.checkpoint` | PASS | Staged `achu-mohith/inkling-mini-sob-checkpoint-74` placeholder and verified adapter. |
+| `finetune.dataset` | PASS | Staged `achu-mohith/inkling-mini-sob-gate9c-data` placeholder and complete mix. |
+| `finetune.dataset_code` | PASS | Public mix builder, with prompt and teacher generation commands in the reproduction guide. |
+| `finetune.generated_with` | PASS | Self-hosted stock Mini inference on Modal. |
+| `finetune.eval_command` | PASS | One command for stock and adapter at three seeds. Clean CPU resolution and live six-item smoke passed. |
+| `finetune.eval_data` | PASS | Public `interfaze-ai/sob` with revision and file hashes fixed in the evaluator. |
+| `finetune.post` | FAIL | X post URL awaits publication. |
+| `writeup` | FAIL | `achu-mohith/inkling-mini-sob-writeup` is a placeholder. The content is staged in the fork draft. |
+| `builds_on`, `artifacts`, `agents` | PASS | Attribution, tracked results and agent record in manifest. |
+| `partner_tracks`, `partner`, `optimization`, `result.points`, `trajectories` | PASS | Leave optional and non-entered sections empty. |
+| `final_review` | PASS | `false` as requested. |
+| Public fork and Hugging Face availability | FAIL | Release branch and packages are staged locally. Public publication and anonymous access checks are pending. Confirm that the competition App is installed on the public fork before final review. |
+
+Publish the local `sob-submission` branch as `sob` in the existing public fork when authorized. Publish the checked dataset and adapter with the staged scripts, then verify all public links signed out. Record the full reproducible measurements and the X post before final review. [Rules for final review](../AGENTS.md#before-the-final-submission)
