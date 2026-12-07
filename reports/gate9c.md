@@ -102,7 +102,7 @@ The decision uses the dev-frozen run and requires all three final thresholds. Th
 
 ## Cost and verification
 
-The reserved-resource estimate is $20.01 against the $25 cap. It includes failed launch attempts, data preparation, training and evaluation. Each launch checked the agreed Modal profile achumohith14 before reserving compute. [Modal rates](https://modal.com/pricing)
+The reserved-resource estimate is $20.01 against the $25 cap. It includes failed launch attempts, data preparation, training and evaluation. Each launch checked the agreed Modal profile before reserving compute. [Modal rates](https://modal.com/pricing)
 
 | Stage | Resource | Sandbox duration | Estimated cost |
 | --- | --- | --- | --- |
@@ -138,4 +138,4 @@ The reserved-resource estimate is $20.01 against the $25 cap. It includes failed
 
 Ruff and 57 focused Halo CPU tests passed, with 3,862 subtests. The final convention suite reproduced all 23 failures and 19 errors from the unchanged base. The failure identities matched. The optional GRPO path passed 18 focused tests, including 28 subtests. The typed GRPO input and related checks passed 17 in-image tests and 28 subtests.
 
-Saved adapters, frozen selections and the merged inference checkpoints are in the private Modal scratch volume under `/gate9c`. The raw logs and local evidence are in `/tmp/halo-gate9c`.
+The original run kept its saved adapters and raw logs in private scratch storage. Gate 9d describes the portable release of checkpoint 74.
