@@ -51,4 +51,4 @@ def test_checkpoint_74_requires_a_complete_148_step_run(tmp_path):
 
 
 if __name__ == "__main__":
-    raise SystemExit(pytest.main([__file__]))
+    raise SystemExit(pytest.main([__file__, "-v"]))
