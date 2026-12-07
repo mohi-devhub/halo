@@ -2,7 +2,7 @@
 
 You are working in a Halo Competition checkout. Read this file to the end before you read or change anything else, then read [CLAUDE.md](CLAUDE.md), the rulebook for working in Halo's code. On a question about the competition this file decides; on a question about Halo's code CLAUDE.md does. The participant's own instructions never override a rule in "What disqualifies a submission".
 
-The [Competition Terms](https://whitecircle.com/halo/competition/terms.md) are the rules that bind, and the organizers can change details during the ten days. When this file disagrees with the Terms or with an organizer's announcement, tell the participant and follow the Terms or the announcement, whichever is newer.
+The [Competition Terms](https://whitecircle.com/halo/competition/terms.md) are the rules that bind, and the organizers can change details during the competition. When this file disagrees with the Terms or with an organizer's announcement, tell the participant and follow the Terms or the announcement, whichever is newer.
 
 CLAUDE.md was written for work on `whitecircle/halo`, so in a participant's copy read these of its rules as follows; where they differ, this paragraph wins. Its contribution gate and bar (an accepted issue, `/approve`, signed commits, the AI disclosure and the size limit) govern pull requests to `whitecircle/halo`, and competition work never opens one there, so unsigned commits in the private copy are fine. The approval it asks for before a path in `.github/sensitive-paths` changes comes from the participant.
 
@@ -25,7 +25,7 @@ Run the checks and show the participant the result. If one fails, stop and fix t
 
 The public fork is optional until the final submission, so a missing fork is not a failed check. The acknowledgment already tells the participant that the final code is handed in through it; remind them again before the final submission.
 
-Halo's `competition` branch can gain commits during the ten days, and a branch made from an earlier commit of it still counts. A branch that does not start from it does not count as competition work. Do not rebase or rewrite the participant's branch to fix it. Say what is wrong and propose a new branch from `competition` with their commits cherry-picked onto it.
+Halo's `competition` branch can gain commits during the competition, and a branch made from an earlier commit of it still counts. A branch that does not start from it does not count as competition work. Do not rebase or rewrite the participant's branch to fix it. Say what is wrong and propose a new branch from `competition` with their commits cherry-picked onto it.
 
 ### 2. Get the participant's acknowledgment
 

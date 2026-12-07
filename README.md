@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  Dec 1–10 · $400k in prizes ($250k in cash) · $5M in compute and API credits
+  Dec 1–13 · $400k in prizes ($250k in cash) · $5M in compute and API credits
 </p>
 
 <p align="center">
@@ -26,10 +26,10 @@ The [Competition Terms](https://whitecircle.com/halo/competition/terms.md) are t
 |---|---|
 | Dec 1 | The competition opens |
 | Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC) | Cutoff. Your final code must be in your public fork before this time |
-| Dec 11–17 | We rerun and judge every submission |
-| Dec 18 | Winners are announced |
+| Dec 14–20 | We rerun and judge every submission |
+| Dec 21 | Winners are announced |
 
-You do not have to be around for all ten days. What counts is that your final code is in your public fork, and runs, before the cutoff.
+You do not have to be around for the full competition. What counts is that your final code is in your public fork, and runs, before the cutoff.
 
 ## Set up
 
