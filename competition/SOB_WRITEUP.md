@@ -30,7 +30,7 @@ Offline GRPO step 40 failed both dev floors with 87.55% SOB Overall and 84/100 m
 
 ## Reproduce the result
 
-Run the original 148-step recipe and evaluate its saved `checkpoint-74`. The submission evaluator loads stock Mini and the adapter, runs the official scorer, and records each seed separately. Historical headline figures come from one full greedy evaluation of each model. [Training and evaluation commands](SOB_REPRODUCE.md) · [Manifest](submission.yaml)
+Run the original 148-step recipe and evaluate its saved `checkpoint-74`. The submission evaluator loads stock Mini and the adapter, runs the official scorer, and records each seed separately. Historical headline figures come from one full greedy evaluation of each model. The separate 36-response run checked the evaluation pipeline only. [Pipeline check](../reports/gate9d-smoke.json) · [Training and evaluation commands](SOB_REPRODUCE.md) · [Manifest](submission.yaml)
 
 ## Sources and versions
 
