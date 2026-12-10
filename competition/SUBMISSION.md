@@ -2,7 +2,7 @@
 
 - Track `ft-inkling` and model `thinkingmachines/Inkling-2-Mini`
 - Team lead @mohi-devhub and intended public branch `sob`
-- Staged draft with `final_review: false`
+- Final review enabled in the manifest
 
 ## Method and result
 
