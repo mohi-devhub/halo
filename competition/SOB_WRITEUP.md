@@ -30,9 +30,23 @@ Checkpoint 74 was statistically tied with the best published SOB score in the fr
 
 Offline GRPO step 40 failed both dev floors with 87.55% SOB Overall and 84/100 math. On the official tests it recovered three fewer math answers than the SFT adapter and scored 19.46% versus 20.94% on audio Value Accuracy. Its Overall interval overlaps the SFT interval. [GRPO evidence](../reports/gate9c.md#general-checks)
 
+## Repeated measurements
+
+One Modal B200 ran stock Mini and checkpoint 74 on the same 5,324 official items at each seed. Every run used greedy decoding with thinking off, three model passes, and a 2,048-token cap.
+
+| Measurement | Stock Mini Overall | Checkpoint 74 Overall |
+| --- | ---: | ---: |
+| Historical full run | 86.5083% | 87.1159% |
+| Seed 902027 | 86.6483% | 87.0633% |
+| Seed 902028 | 86.6301% | 87.0774% |
+| Seed 902029 | 86.6251% | 87.1095% |
+| Three-seed mean | 86.6345% | 87.0834% |
+
+The repeat means differed from the historical runs by +0.1262 points for stock and -0.0325 points for checkpoint 74. Both differences are within 0.3 points, so the manifest uses the historical scores. [Repeat evidence](../reports/gate9d-repeats.json)
+
 ## Reproduce the result
 
-Run the original 148-step recipe and evaluate its saved `checkpoint-74`. The submission evaluator loads stock Mini and the adapter, runs the official scorer, and records each seed separately. Historical headline figures come from one full greedy evaluation of each model. The separate 36-response run checked the evaluation pipeline only. [Pipeline check](../reports/gate9d-smoke.json) · [Training and evaluation commands](SOB_REPRODUCE.md) · [Manifest](submission.yaml)
+Run the original 148-step recipe and evaluate its saved `checkpoint-74`. The submission evaluator loads stock Mini and the adapter, runs the official scorer, and records each seed separately. The historical figures come from one full greedy evaluation of each model. The separate 36-response run checked the evaluation pipeline only. [Pipeline check](../reports/gate9d-smoke.json) · [Training and evaluation commands](SOB_REPRODUCE.md) · [Manifest](submission.yaml)
 
 ## Sources and versions
 
@@ -52,7 +66,7 @@ Run the original 148-step recipe and evaluate its saved `checkpoint-74`. The sub
 | Platform | What ran there | How much |
 | --- | --- | --- |
 | Halo | Mixed-mode attention LoRA SFT and an offline GRPO follow-up | 148 SFT optimizer steps on one H200. The released adapter is checkpoint 74. The offline GRPO comparison used step 40. |
-| Modal | H200 training, B200 stock-teacher generation, rollout collection, development and official evaluations, and CPU data preparation and checks | About $20.01 for Gate 9c, including retries, and $1.80 for Gate 9d staging and pipeline verification. |
+| Modal | H200 training, B200 stock-teacher generation, rollout collection, development and official evaluations, and CPU data preparation and checks | About $20.01 for Gate 9c, including retries, and $1.80 for Gate 9d staging and pipeline verification. The full three-seed job and setup attempt cost about $6.39 at list rates. |
 | Hugging Face | Pinned base and source data downloads, plus release repositories | Training dataset, adapter, and static writeup Space. |
 
 [Gate 9c cost ledger](../reports/gate9c.md#cost-and-verification) · [Gate 9d verification](../reports/gate9d.md#verification)

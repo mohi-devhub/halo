@@ -6,7 +6,7 @@
 
 ## Method and result
 
-Final-only SFT suppressed native thinking on arithmetic prompts. The submitted attention adapter uses explicit thinking modes and verified stock traces alongside the screened SOB rows. Its full official SOB Overall was 87.12% compared with 86.51% for stock. The frozen leaderboard claim remains NO-GO. Each model has one full measured evaluation. The writeup records the quality trade-off and held-out general checks. [Writeup Space](https://huggingface.co/spaces/achu-mohith/inkling-mini-sob-writeup) · [Writeup source](SOB_WRITEUP.md) · [Measured results](../reports/gate9c.md)
+Final-only SFT suppressed native thinking on arithmetic prompts. The submitted attention adapter uses explicit thinking modes and verified stock traces alongside the screened SOB rows. The manifest reports 87.12% official SOB Overall compared with 86.51% for stock. The frozen leaderboard claim remains NO-GO. Each model has three full repeated evaluations. The writeup records the quality trade-off and held-out general checks. [Writeup Space](https://huggingface.co/spaces/achu-mohith/inkling-mini-sob-writeup) · [Writeup source](SOB_WRITEUP.md) · [Measured results](../reports/gate9c.md)
 
 ## Reproduce
 

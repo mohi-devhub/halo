@@ -50,8 +50,8 @@ PASS means the staged field or check meets the requested Gate 9d scope. Public a
 | `title`, `description`, `notes`, `limitations` | PASS | Step 74 scope, frozen NO-GO and limitations documented. |
 | `run.command`, `run.config`, `run.gpus`, `run.hardware` | PASS | Base and release CPU resolution with prepared archive, unchanged recipe, one H200. |
 | `run.minutes` | PASS | 31.6 minutes for the completed 148-step command on one H200. Clean-checkout resolution was checked on CPU. [Timing record](halo-compliance.md) |
-| `result.metric`, `result.unit`, `result.baseline`, `result.value`, `result.seed`, `result.conditions` | PASS | Historical full SOB pair recorded as one greedy run per model with exact scores. |
-| `result.repeats` | FAIL | Full three-seed measurements remain pending. Smoke sample results are excluded from this field. |
+| `result.metric`, `result.unit`, `result.baseline`, `result.value`, `result.seed`, `result.conditions` | PASS | The manifest describes the historical single runs and the repeated measurements. |
+| `result.repeats` | PASS | Three full measured runs per model. [Repeat evidence](gate9d-repeats.json) |
 | `finetune.command` | PASS | Portable wrapper executes the full original Halo training command. |
 | `finetune.recipe` | PASS | Byte-identical 148-step LoRA YAML. |
 | `finetune.checkpoint` | PASS | Staged `achu-mohith/inkling-mini-sob-checkpoint-74` placeholder and verified adapter. |
@@ -89,11 +89,25 @@ The completed 148-step SFT training command took 31 minutes 36 seconds on one H2
 
 ### Three-seed evaluation estimate
 
-Allow **40–50 minutes and $6.40–$8.00** on one Modal B200 with four physical CPU cores and 64 GiB RAM. The submission evaluator runs stock Mini and checkpoint 74 in sequence. Each model reuses its loaded engine across the three seed slots. Six full evaluations would generate 31,944 responses.
+Before launch, the estimate was 40–50 minutes and $6.40–$8.00 on one Modal B200 with four physical CPU cores and 64 GiB RAM. The submission evaluator runs stock Mini and checkpoint 74 in sequence. Each model reuses its loaded engine across the three seed slots. Six full evaluations would generate 31,944 responses.
 
-The recorded generation time was 276.63 seconds for stock and 250.94 seconds for checkpoint 74. The historical single-run commands took 678.37 and 643.71 seconds, respectively, including setup and scoring. Adding two additional generation sweeps per model gives 39.62 minutes before the extra scoring. The upper end allows for scoring and setup variation. The reserved-resource rate is about $0.002666 per second. The estimate excludes credits, retries and unusual cold downloads. [Stock timing](gate9b-stock.json) · [Checkpoint 74 timing](gate9c-sft.json) · [Submission evaluator](../scripts/competition/sob_submission_eval.py) · [Modal Sandbox pricing](https://modal.com/pricing#sandbox-pricing)
+The recorded generation time was 276.63 seconds for stock and 250.94 seconds for checkpoint 74. The historical single-run commands took 678.37 and 643.71 seconds, respectively, including setup and scoring. Adding two additional generation sweeps per model gives 39.62 minutes before the extra scoring. The upper end allows for scoring and setup variation. The reserved-resource rate is about $0.002666 per second. The estimate excludes billing discounts, retries and unusual cold downloads. [Stock timing](gate9b-stock.json) · [Checkpoint 74 timing](gate9c-sft.json) · [Submission evaluator](../scripts/competition/sob_submission_eval.py) · [Modal Sandbox pricing](https://modal.com/pricing#sandbox-pricing)
 
-The published result still uses one full evaluation per model. The three-seed run is an estimate only, and `result.repeats` is empty while the required measurements are outstanding.
+### Repeated measurements
+
+One Modal B200 ran stock Mini and checkpoint 74 on the same 5,324 official items at each seed. Every run used greedy decoding with thinking off, three model passes, and a 2,048-token cap. The evaluator scored all 31,944 responses.
+
+| Measurement | Stock Mini Overall | Checkpoint 74 Overall |
+| --- | ---: | ---: |
+| Historical full run | 86.5083% | 87.1159% |
+| Seed 902027 | 86.6483% | 87.0633% |
+| Seed 902028 | 86.6301% | 87.0774% |
+| Seed 902029 | 86.6251% | 87.1095% |
+| Three-seed mean | 86.6345% | 87.0834% |
+
+The repeat means differed from the historical runs by +0.1262 points for stock and -0.0325 points for checkpoint 74. Both differences are within 0.3 points, so the manifest uses the historical scores. Each interval in the repeat evidence bootstraps items within its run. The repeat mean averages the three point estimates. [Repeat evidence](gate9d-repeats.json)
+
+The first sandbox exited during setup after 15.2 seconds. The inference image lacked Git. The completed sandbox downloaded the evaluator files from the pinned public revision and checked their hashes. It ran for 39.70 minutes. The two attempts cost an estimated $6.39 at Modal list rates. The combined reservation stayed below the $10 cap at $9.58.
 
 
 ### Trajectory archive
@@ -116,4 +130,4 @@ The archive is 6,060,434 bytes and fits under the 10 MB limit. Its members match
 
 ### Handoff
 
-The manifest enters the Modal best-use track and records the approximate H200 and B200 compute in section 6. Its `finetune.post` field is empty and `final_review` is false. Check the public dataset, adapter, trajectory archive, and Space signed out after publishing. The final entry requires the X post linking the Space and the required evaluation measurements.
+The manifest enters the Modal best-use track and records the approximate H200 and B200 compute in section 6. Its `finetune.post` field is empty and `final_review` is false. Check the public dataset, adapter, trajectory archive, and Space signed out after publishing. The final entry requires the X post linking the Space. The repeat measurements are recorded above.
