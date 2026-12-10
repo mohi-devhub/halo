@@ -2,6 +2,8 @@
 
 Team lead: @mohi-devhub
 
+Built for the White Circle Halo Competition. The submission model was trained with Halo.
+
 ## Thinking stopped appearing after JSON fine-tuning
 
 Stock Inkling 2 Mini emitted a native thinking block on all 50 locked math items when asked to think. Our final-only fine-tune emitted one on 4 of 50. It answered 5 items correctly, down from 50 for stock. That run used thinking-off SOB examples and 529 final-only general conversations. All 45 misses lacked a thinking block, and none hit the token cap. The archived log cannot distinguish format errors from arithmetic errors within those misses. [Diagnosis](../reports/gate9c-diagnosis.json)
@@ -10,7 +12,7 @@ Stock Inkling 2 Mini emitted a native thinking block on all 50 locked math items
 
 We used rank-16 attention LoRA in Halo on one H200. The 3,529-row mix had 1,941 SOB items with thinking off, 1,059 thinking-on traces from the stock checkpoint, and 529 OpenAssistant conversations. The stock model answered original arithmetic and reasoning prompts. We checked the final integer and replayed each native thinking and answer block token for token before retaining a trace. The source-ID, normalized-hash, and five-word near-duplicate checks found zero overlaps with the official evaluations or either development set. [Dataset and overlap proof](../reports/gate9c-data.json)
 
-The recipe ran for 148 optimizer steps at a learning rate of 0.00005. Checkpoint 74 is the adapter from the middle of that run. We scored four SFT checkpoints on held-out SOB and math dev. None passed both frozen development floors. The prespecified closest-shortfall rule selected checkpoint 74 for diagnosis, and we froze it before scoring the official test. [Recipe](../configs/competition/inkling_mini_sob_lora.yaml) · [Checkpoint selection](../reports/gate9c-selection.json)
+The recipe ran for 148 optimizer steps at a learning rate of 0.00005. Checkpoint 74 is the adapter from the middle of that run. We scored four SFT checkpoints on held-out SOB and math dev. None passed both frozen development floors. Checkpoint 74 missed the SOB dev floor by 0.71 percentage points. The prespecified closest-shortfall rule selected checkpoint 74 for diagnosis, and we froze it before scoring the official test. [Recipe](../configs/competition/inkling_mini_sob_lora.yaml) · [Checkpoint selection](../reports/gate9c-selection.json)
 
 ## Full official results
 
@@ -24,7 +26,7 @@ SOB uses 5,324 items with thinking off. Its OCR and meeting transcript splits pr
 | Mixed-mode SFT plus offline GRPO, step 40 | 87.13% | 86.73–87.54% | 46/50 | 225/300 |
 | GPT-5.4 published SOB reference | 87.02% | 86.62–87.42% | | |
 
-Checkpoint 74 was statistically tied with the best published SOB score in the frozen comparison. The paired Overall difference versus GPT-5.4 was +0.10 points with a 95% interval of −0.30 to +0.49 points. The interval includes zero. The frozen leaderboard claim remains NO-GO because checkpoint 74's lower bound of 86.70% falls below 87.42%. The Halo entry uses checkpoint 74 for the measured recovery of thinking and the comparison with stock. [Published leaderboard](https://interfaze.ai/leaderboards/structured-output-benchmark) · [Paired comparison](../reports/gate9d-paired.json)
+Checkpoint 74 was statistically tied with the best published SOB score in the frozen comparison. The paired Overall difference versus GPT-5.4 was +0.10 points with a 95% interval of −0.30 to +0.49 points. The interval includes zero. The frozen leaderboard claim remains NO-GO because checkpoint 74's lower bound of 86.70% falls 0.72 percentage points below GPT-5.4's upper bound of 87.42%. The Halo entry uses checkpoint 74 for the measured recovery of thinking and the comparison with stock. [Published leaderboard](https://interfaze.ai/leaderboards/structured-output-benchmark) · [Paired comparison](../reports/gate9d-paired.json) · [Bootstrap bounds](../reports/gate9c-sft.json)
 
 Offline GRPO step 40 failed both dev floors with 87.55% SOB Overall and 84/100 math. On the official tests it recovered three fewer math answers than the SFT adapter and scored 19.46% versus 20.94% on audio Value Accuracy. Its Overall interval overlaps the SFT interval. [GRPO evidence](../reports/gate9c.md#general-checks)
 
@@ -47,4 +49,10 @@ Run the original 148-step recipe and evaluate its saved `checkpoint-74`. The sub
 
 ## Platforms used
 
-Halo 1.3.0 ran SFT and offline GRPO on Modal H200s. Modal B200s served the stock teacher, ran dev and official inference, and collected the offline rollouts. Gate 9c estimated $20.01 for training, evaluation and retries. HuggingFace supplies the pinned base and public source datasets and is the release target for the adapter and complete training mix. [Gate 9c cost ledger](../reports/gate9c.md#cost-and-verification)
+| Platform | What ran there | How much |
+| --- | --- | --- |
+| Halo | Mixed-mode attention LoRA SFT and an offline GRPO follow-up | 148 SFT optimizer steps on one H200. The released adapter is checkpoint 74. The offline GRPO comparison used step 40. |
+| Modal | H200 training, B200 stock-teacher generation, rollout collection, development and official evaluations, and CPU data preparation and checks | About $20.01 for Gate 9c, including retries, and $1.80 for Gate 9d staging and pipeline verification. |
+| Hugging Face | Pinned base and source data downloads, plus release repositories | Training dataset, adapter, and static writeup Space. |
+
+[Gate 9c cost ledger](../reports/gate9c.md#cost-and-verification) · [Gate 9d verification](../reports/gate9d.md#verification)
