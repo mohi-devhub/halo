@@ -28,7 +28,7 @@ track: "ft-inkling"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
 title: "Preserving thinking modes in Inkling 2 Mini for structured output"
@@ -59,7 +59,7 @@ run:
   config: "configs/competition/inkling_mini_sob_lora.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  minutes: 31.6     # completed 148-step H200 command, reports/halo-compliance.md section 3
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -75,7 +75,7 @@ result:
   value: 87.11586774227625       # the same WITH it
   repeats: null     # how many times you measured each side. At least 3.
   seed: 90902
-  conditions: "Historical full greedy evaluation on 5,324 fixed SOB items with thinking off, three model passes and a 2,048-token cap. One measured full run per model. Three-seed evaluation is configured."    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "Historical full greedy evaluation on 5,324 fixed SOB items with thinking off, three model passes and a 2,048-token cap. One full evaluation per model."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -121,7 +121,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "Modal CPU Sandboxes prepared and checked data. H200s ran SFT and offline GRPO. B200s generated teacher traces and rollouts and ran development and official evaluations. Gate 9c used about 61 H200 minutes and 72 B200 minutes for about $20.01. Gate 9d staging and pipeline checks cost about $1.80."
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -149,17 +149,17 @@ final_review: false
 #   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
-trajectories: []
+trajectories: ["competition/trajectories.tar.gz"]
 builds_on: ["InterfazeAI SOB", "HotpotQA", "OpenAssistant OASST1", "Thinking Machines Inkling 2 Mini"]
-writeup: "achu-mohith/inkling-mini-sob-writeup"
+writeup: "https://huggingface.co/spaces/achu-mohith/inkling-mini-sob-writeup"
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: ["reports/gate9c.md", "reports/gate9c-data.json", "reports/gate9c-diagnosis.json", "reports/gate9c-selection.json", "reports/gate9c-sft.json", "reports/gate9c-general.json", "reports/gate9d.md", "reports/gate9d-paired.json", "reports/gate9d-smoke.json"]
 agents: [{"name": "Codex", "model": "GPT-6"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Gate 9c checkpoint 74. The frozen leaderboard claim remains NO-GO. Public artifact IDs are placeholders while final review is false."
-limitations: "Text-normalized SOB. Checkpoint 74 missed the SOB development floor. Full three-seed submission measurements and publication are pending."
+notes: "Gate 9c checkpoint 74. The frozen SOB leaderboard claim remains NO-GO."
+limitations: "Text-normalized SOB uses OCR text and meeting transcripts. Checkpoint 74 missed the SOB development floor. Each model has one full measured evaluation."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

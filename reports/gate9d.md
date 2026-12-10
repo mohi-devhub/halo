@@ -49,7 +49,7 @@ PASS means the staged field or check meets the requested Gate 9d scope. Public a
 | `schema`, `track`, `base_commit`, `extra.model` | PASS | Official key structure, `ft-inkling`, pinned base lineage and Mini Hub ID. |
 | `title`, `description`, `notes`, `limitations` | PASS | Step 74 scope, frozen NO-GO and limitations documented. |
 | `run.command`, `run.config`, `run.gpus`, `run.hardware` | PASS | Base and release CPU resolution with prepared archive, unchanged recipe, one H200. |
-| `run.minutes` | FAIL | Clean-checkout training time has no measurement. The historical command took 31 min 36 s. |
+| `run.minutes` | PASS | 31.6 minutes for the completed 148-step command on one H200. Clean-checkout resolution was checked on CPU. [Timing record](halo-compliance.md) |
 | `result.metric`, `result.unit`, `result.baseline`, `result.value`, `result.seed`, `result.conditions` | PASS | Historical full SOB pair recorded as one greedy run per model with exact scores. |
 | `result.repeats` | FAIL | Full three-seed measurements remain pending. Smoke sample results are excluded from this field. |
 | `finetune.command` | PASS | Portable wrapper executes the full original Halo training command. |
@@ -61,10 +61,59 @@ PASS means the staged field or check meets the requested Gate 9d scope. Public a
 | `finetune.eval_command` | PASS | One command for stock and adapter at three seeds. Clean CPU resolution and live six-item smoke passed. |
 | `finetune.eval_data` | PASS | Public `interfaze-ai/sob` with revision and file hashes fixed in the evaluator. |
 | `finetune.post` | FAIL | X post URL awaits publication. |
-| `writeup` | FAIL | `achu-mohith/inkling-mini-sob-writeup` is a placeholder. The content is staged in the fork draft. |
+| `writeup` | PASS | The static Space is staged locally and its address is in the manifest. Check signed-out public access before final review. |
 | `builds_on`, `artifacts`, `agents` | PASS | Attribution, tracked results and agent record in manifest. |
-| `partner_tracks`, `partner`, `optimization`, `result.points`, `trajectories` | PASS | Leave optional and non-entered sections empty. |
+| `partner_tracks`, `partner.used` | PASS | Modal use and approximate compute are recorded in section 6 and the writeup. |
+| `trajectories` | PASS | The scanned 21-session archive is tracked at `competition/trajectories.tar.gz`. |
+| `optimization`, `result.points` | PASS | Both sections are empty for this entry. |
 | `final_review` | PASS | `false` as requested. |
 | Public fork and Hugging Face availability | FAIL | Release branch and packages are staged locally. Public publication and anonymous access checks are pending. Confirm that the competition App is installed on the public fork before final review. |
 
 Publish the local `sob-submission` branch as `sob` in the existing public fork when authorized. Publish the checked dataset and adapter with the staged scripts, then verify all public links signed out. Record the full reproducible measurements and the X post before final review. [Rules for final review](../AGENTS.md#before-the-final-submission)
+
+
+## Final packaging
+
+The static [writeup Space](https://huggingface.co/spaces/achu-mohith/inkling-mini-sob-writeup) renders the competition writeup with absolute source links to the public `sob` branch. Its platform table covers Halo, Modal, and Hugging Face. The Space and the two cards identify the White Circle Halo Competition and name Halo as the training framework.
+
+The two reported score gaps use different evidence.
+
+| Gap | Unrounded calculation in percentage points | Release wording |
+| --- | --- | --- |
+| Held-out SOB development floor minus checkpoint 74 dev Overall | 88.68328448664133 − 87.9773345584894 = 0.70594992815193 | Missed the SOB dev floor by 0.71 points. |
+| GPT-5.4 official Overall upper bound minus checkpoint 74 official Overall lower bound | 87.41618581417097 − 86.70074015411073 = 0.71544566006024 | Fell 0.72 points short of the frozen confidence-bound rule. The SOB leaderboard claim stays **NO-GO**. |
+
+[Held-out selection scores](gate9c-selection.json) · [Official bootstrap bounds](gate9c-sft.json)
+
+The completed 148-step SFT training command took 31 minutes 36 seconds on one H200. The complete Modal sandbox took 32.05 minutes. The manifest uses the training-command time, 31.6 minutes. [Training command and timing](halo-compliance.md) · [Sandbox cost ledger](gate9c.md#cost-and-verification)
+
+### Three-seed evaluation estimate
+
+Allow **40–50 minutes and $6.40–$8.00** on one Modal B200 with four physical CPU cores and 64 GiB RAM. The submission evaluator runs stock Mini and checkpoint 74 in sequence. Each model reuses its loaded engine across the three seed slots. Six full evaluations would generate 31,944 responses.
+
+The recorded generation time was 276.63 seconds for stock and 250.94 seconds for checkpoint 74. The historical single-run commands took 678.37 and 643.71 seconds, respectively, including setup and scoring. Adding two additional generation sweeps per model gives 39.62 minutes before the extra scoring. The upper end allows for scoring and setup variation. The reserved-resource rate is about $0.002666 per second. The estimate excludes credits, retries and unusual cold downloads. [Stock timing](gate9b-stock.json) · [Checkpoint 74 timing](gate9c-sft.json) · [Submission evaluator](../scripts/competition/sob_submission_eval.py) · [Modal Sandbox pricing](https://modal.com/pricing#sandbox-pricing)
+
+The published result still uses one full evaluation per model. The three-seed run is an estimate only, and `result.repeats` is empty while the required measurements are outstanding.
+
+
+### Trajectory archive
+
+The archive contains 21 Codex session files from the Gate 9 submission and its Halo worktrees, with 12,269 retained records. The scrub removed account and runtime metadata, omitted 1,148 private instruction records and 8,214 duplicate or runtime records, and replaced the sensitive entries below with `[REDACTED]`.
+
+| Redaction category | Count |
+| --- | ---: |
+| Local personal paths | 3,483 |
+| Email-shaped strings | 164 |
+| Excluded project references | 60 |
+| Credential-pattern matches | 11 |
+| Credential-source record payloads | 4 |
+| Scanner-flagged record payloads | 73 |
+| Opaque payloads and fields, including encrypted reasoning | 3,787 |
+
+TruffleHog 3.100.1 found zero verified or unverified matches in its final offline filesystem scan. Gitleaks found zero matches in the sanitized files and in a separate scan that expanded the final archive. The residual text scan found zero personal paths, email addresses, excluded references or token patterns. Findings were handled without printing matched values.
+
+The archive is 6,060,434 bytes and fits under the 10 MB limit. Its members match the scanned copies. Its SHA-256 is `5edcc061bdfdffb870bccd9156dfec7277a57616d2d901e625f3ccae5bbf337c`. The fork push carries the archive referenced by the manifest. [Trajectory archive](../competition/trajectories.tar.gz)
+
+### Handoff
+
+The manifest enters the Modal best-use track and records the approximate H200 and B200 compute in section 6. Its `finetune.post` field is empty and `final_review` is false. Check the public dataset, adapter, trajectory archive, and Space signed out after publishing. The final entry requires the X post linking the Space and the required evaluation measurements.
